@@ -13,7 +13,9 @@ DROP_OTHER = ["lei", "county_code", "census_tract",                       # loca
               "derived_loan_product_type", "derived_dwelling_category",   # redundant (derived)
               "prepayment_penalty_term", "intro_rate_period",             # structurally empty
               "multifamily_affordable_units", "aus-2", "aus-3", "aus-4", "aus-5",
-              "co-applicant_credit_score_type"]                           # replaced by has_co_applicant
+              "co-applicant_credit_score_type",                           # replaced by has_co_applicant
+              "initially_payable_to_institution",                         # code 3 = 100% denied (leak), codes 1/2 ~no signal
+              "ffiec_msa_md_median_family_income"]                        # one value per MSA -> duplicates derived_msa-md]                           # replaced by has_co_applicant
 FAIRNESS_PATTERN = r"ethnicity|race|sex|applicant_age"
 FAIRNESS_EXTRA = ["tract_minority_population_percent"]                    # race proxy
 
@@ -27,6 +29,9 @@ EXEMPT_CODE_COLS = ["reverse_mortgage", "open-end_line_of_credit", "business_or_
 MISSING_FLAG_COLS = ["loan_to_value_ratio", "property_value", "debt_to_income_ratio", "income"]
 
 DTI_MIDPOINTS = {"<20%": 15, "20%-<30%": 25, "30%-<36%": 33, "50%-60%": 55, ">60%": 65}
+TRACT_COLS = ["tract_population", "tract_to_msa_income_percentage", "tract_owner_occupied_units",
+              "tract_one_to_four_family_homes", "tract_median_age_of_housing_units"]
+LTV_MAX = 150   # above the 99.9th percentile (120.7%); implausible for a home purchase
 UNITS_ORDINAL = {"1": 1, "2": 2, "3": 3, "4": 4, "5-24": 5, "25-49": 6,
                  "50-99": 7, "100-149": 8, ">149": 9}
 
@@ -60,6 +65,12 @@ def clean_hmda(df: pd.DataFrame):
     for c in ["loan_to_value_ratio", "property_value", "loan_term"]:
         out[c] = pd.to_numeric(out[c], errors="coerce")
     out["total_units"] = out["total_units"].astype(str).map(UNITS_ORDINAL)
+
+        # 4b. Placeholders and impossible values -> NaN (evidence: eda.ipynb, Section 8.4)
+    out.loc[out["census_tract"].isna(), TRACT_COLS] = np.nan            # tract unknown -> zeros are placeholders
+    out.loc[out["tract_median_age_of_housing_units"] == 0,
+            "tract_median_age_of_housing_units"] = np.nan                # 0 with no values 1-5 -> treated as a code
+    out.loc[out["loan_to_value_ratio"] > LTV_MAX, "loan_to_value_ratio"] = np.nan
 
     # 5. Drop everything that must not be a predictor
     drop = list(dict.fromkeys(DROP_CONSTANT + DROP_LEAKAGE + DROP_OTHER + fair_cols
