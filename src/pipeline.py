@@ -20,6 +20,7 @@ CATEGORICAL = ["derived_msa-md", "conforming_loan_limit", "preapproval", "loan_t
 MISSING_FLAGS = ["loan_to_value_ratio_missing", "property_value_missing",
                  "debt_to_income_ratio_missing", "income_missing"]
 OTHER_FLAGS = ["exempt_reporter", "has_co_applicant"]
+BORDERLINE_CATS = ["aus-1", "applicant_credit_score_type"]   # "not applicable" codes may reflect early denial (audit 4.1)
 RANDOM_STATE = 42
 
 
@@ -37,9 +38,11 @@ def split_data(X, y, fairness, test_size=0.15, val_size=0.15, seed=RANDOM_STATE)
             fairness.loc[X_train.index], fairness.loc[X_val.index], fairness.loc[X_test.index])
 
 
-def build_preprocessor(kind="linear", use_missing_flags=True, min_frequency=50):
+def build_preprocessor(kind="linear", use_missing_flags=True, min_frequency=50, drop_borderline=False):
     """kind='linear': impute + log + scale + one-hot (Logistic Regression).
-       kind='tree'  : impute + one-hot only (Random Forest, HistGradientBoosting: no scaling needed)."""
+       kind='tree'  : impute + one-hot only (Random Forest, HistGradientBoosting: no scaling needed).
+       use_missing_flags=False drops the 4 missing flags; drop_borderline=True drops BORDERLINE_CATS
+       (the two switches are independent; the sensitivity test turns both off)."""
     if kind == "linear":
         skewed = Pipeline([("impute", SimpleImputer(strategy="median")),
                            ("log", FunctionTransformer(log1p_nonneg, feature_names_out="one-to-one")),
@@ -57,10 +60,11 @@ def build_preprocessor(kind="linear", use_missing_flags=True, min_frequency=50):
     ])
     flags = SimpleImputer(strategy="most_frequent")          # has_co_applicant unknown for exempt rows
 
+    cat_cols = [c for c in CATEGORICAL if not (drop_borderline and c in BORDERLINE_CATS)]
     flag_cols = OTHER_FLAGS + (MISSING_FLAGS if use_missing_flags else [])
     return ColumnTransformer([
         ("skewed", skewed, SKEWED),
         ("numeric", numeric, NUMERIC),
-        ("categorical", categorical, CATEGORICAL),
+        ("categorical", categorical, cat_cols),
         ("flags", flags, flag_cols),
     ], remainder="drop", verbose_feature_names_out=False)

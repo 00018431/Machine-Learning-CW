@@ -1,0 +1,118 @@
+{
+  "model": "HistGradientBoosting",
+  "feature_set": "full",
+  "params": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 20
+  },
+  "target_recall": 0.7,
+  "threshold": 0.13737061306371387,
+  "val_recall": 0.7000731528895391,
+  "val_precision": 0.42345132743362834,
+  "sklearn_version": "1.9.1",
+  "features": [
+    "derived_msa-md",
+    "conforming_loan_limit",
+    "preapproval",
+    "loan_type",
+    "lien_status",
+    "reverse_mortgage",
+    "open-end_line_of_credit",
+    "business_or_commercial_purpose",
+    "loan_amount",
+    "loan_to_value_ratio",
+    "loan_term",
+    "negative_amortization",
+    "interest_only_payment",
+    "balloon_payment",
+    "other_nonamortizing_features",
+    "property_value",
+    "construction_method",
+    "occupancy_type",
+    "manufactured_home_secured_property_type",
+    "manufactured_home_land_property_interest",
+    "total_units",
+    "income",
+    "debt_to_income_ratio",
+    "applicant_credit_score_type",
+    "submission_of_application",
+    "aus-1",
+    "tract_population",
+    "tract_to_msa_income_percentage",
+    "tract_owner_occupied_units",
+    "tract_one_to_four_family_homes",
+    "tract_median_age_of_housing_units",
+    "loan_to_value_ratio_missing",
+    "property_value_missing",
+    "debt_to_income_ratio_missing",
+    "income_missing",
+    "has_co_applicant",
+    "exempt_reporter"
+  ],
+  "test_metrics": {
+    "dummy": {
+      "PR-AUC": 0.132,
+      "ROC-AUC": 0.5,
+      "recall": 1.0,
+      "precision": 0.132,
+      "specificity": 0.0,
+      "F1": 0.233,
+      "threshold": 0.132
+    },
+    "logreg": {
+      "PR-AUC": 0.502,
+      "ROC-AUC": 0.809,
+      "recall": 0.705,
+      "precision": 0.303,
+      "specificity": 0.754,
+      "F1": 0.424,
+      "threshold": 0.134
+    },
+    "rf": {
+      "PR-AUC": 0.682,
+      "ROC-AUC": 0.869,
+      "recall": 0.71,
+      "precision": 0.425,
+      "specificity": 0.854,
+      "F1": 0.531,
+      "threshold": 0.156
+    },
+    "hgb": {
+      "PR-AUC": 0.686,
+      "ROC-AUC": 0.873,
+      "recall": 0.716,
+      "precision": 0.437,
+      "specificity": 0.86,
+      "F1": 0.543,
+      "threshold": 0.137
+    },
+    "hgb (without borderline)": {
+      "PR-AUC": 0.655,
+      "ROC-AUC": 0.858,
+      "recall": 0.716,
+      "precision": 0.38,
+      "specificity": 0.822,
+      "F1": 0.496,
+      "threshold": 0.126
+    }
+  },
+  "sensitivity_val": {
+    "full feature set": {
+      "n_inputs": 92.0,
+      "val_pr_auc": 0.6753130663148791,
+      "val_roc_auc": 0.8674434920167668
+    },
+    "without borderline set": {
+      "n_inputs": 69.0,
+      "val_pr_auc": 0.6408941358235036,
+      "val_roc_auc": 0.8508462233671532
+    },
+    "difference": {
+      "n_inputs": 23.0,
+      "val_pr_auc": 0.034418930491375455,
+      "val_roc_auc": 0.01659726864961364
+    }
+  }
+}

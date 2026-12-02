@@ -7,17 +7,19 @@ from sklearn.pipeline import Pipeline
 from src.pipeline import RANDOM_STATE, build_preprocessor
 
 
-def make_model(name, use_missing_flags=True):
+def make_model(name, use_missing_flags=True, drop_borderline=False):
     """Return an unfitted Pipeline(preprocessing -> model)."""
     if name == "dummy":
-        pre, clf = build_preprocessor("tree", use_missing_flags), DummyClassifier(strategy="prior")
+        pre = build_preprocessor("tree", use_missing_flags, drop_borderline=drop_borderline)
+        clf = DummyClassifier(strategy="prior")
     elif name == "logreg":
-        pre, clf = build_preprocessor("linear", use_missing_flags), LogisticRegression(max_iter=2000)
+        pre = build_preprocessor("linear", use_missing_flags, drop_borderline=drop_borderline)
+        clf = LogisticRegression(max_iter=2000)
     elif name == "rf":
-        pre = build_preprocessor("tree", use_missing_flags)
+        pre = build_preprocessor("tree", use_missing_flags, drop_borderline=drop_borderline)
         clf = RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=RANDOM_STATE)
     elif name == "hgb":
-        pre = build_preprocessor("tree", use_missing_flags)
+        pre = build_preprocessor("tree", use_missing_flags, drop_borderline=drop_borderline)
         clf = HistGradientBoostingClassifier(max_iter=300, early_stopping=True, random_state=RANDOM_STATE)
     else:
         raise ValueError(name)
