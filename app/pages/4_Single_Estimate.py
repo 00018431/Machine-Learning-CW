@@ -24,7 +24,12 @@ row["income"] = c1.number_input("Income ($000s)", 0, 5000, int(row["income"]))
 row["loan_amount"] = c1.number_input("Loan amount ($)", 5000, 5_000_000, int(row["loan_amount"]), step=5000)
 row["property_value"] = c1.number_input("Property value ($)", 5000, 10_000_000, int(row["property_value"]), step=5000)
 row["debt_to_income_ratio"] = c2.slider("Debt-to-income ratio (%)", 15, 65, int(row["debt_to_income_ratio"]))
-row["loan_to_value_ratio"] = c2.slider("Loan-to-value ratio (%)", 1, 150, int(row["loan_to_value_ratio"]))
+ltv = row["loan_amount"] / row["property_value"] * 100
+if ltv > 150:   # same rule as src/cleaning.py: above 150% is treated as missing
+    c2.warning("Loan is over 150% of property value; treated as missing, as in training.")
+    ltv = np.nan
+row["loan_to_value_ratio"] = ltv
+c2.metric("Loan-to-value ratio (calculated)", "missing" if pd.isna(ltv) else f"{ltv:.0f}%")
 row["loan_term"] = c2.selectbox("Loan term (months)", [360, 300, 240, 180, 120], index=0)
 row["loan_type"] = c3.selectbox("Loan type", [1, 2, 3, 4], format_func={1: "Conventional", 2: "FHA", 3: "VA",
                                                                         4: "USDA/RHS"}.get)
